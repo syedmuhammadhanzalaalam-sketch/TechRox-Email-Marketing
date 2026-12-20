@@ -92,6 +92,7 @@ export default function Dashboard(p: { leads: Lead[]; used: number; cap: number;
 
   const stages = Object.keys(C);
   const count = (s: string) => p.leads.filter(l => l.stage === s).length;
+  const replies = p.leads.filter(l => ["Interested", "Meeting Booked"].includes(l.stage)).length;
   const reached = (s: string) =>
     s === "Cold Sent" ? p.leads.filter(l => l.coldSentAt).length
     : s === "Hot Sent" ? p.leads.filter(l => l.hotSentAt).length
@@ -141,7 +142,7 @@ export default function Dashboard(p: { leads: Lead[]; used: number; cap: number;
             <section className="kpis">
               <Card i={0}><div className="lbl">Sent today</div><div className="big"><Count to={p.sentToday} /> <small>of {p.limit}</small></div><Bar pct={Math.min(100, 100 * p.sentToday / Math.max(p.limit, 1))} /></Card>
               <Card i={1}><div className="lbl">Apollo credits left</div><div className="big"><Count to={p.cap - p.used} /> <small>of {p.cap}</small></div><Bar pct={100 * p.used / p.cap} /></Card>
-              <Card i={2}><div className="lbl">Total leads</div><div className="big"><Count to={p.leads.length} /></div><Bar pct={Math.min(100, p.leads.length)} /></Card>
+              <Card i={2}><div className="lbl">Replies</div><div className="big"><Count to={replies} /></div><Bar pct={100 * replies / Math.max(1, p.leads.length)} color="#8B5CF6" /></Card>
               <Card i={3}><div className="lbl">Meetings booked</div><div className="big"><Count to={count("Meeting Booked")} /></div><Bar pct={100 * count("Meeting Booked") / Math.max(1, p.leads.length)} color="#16A34A" /></Card>
             </section>
             <section className="two">

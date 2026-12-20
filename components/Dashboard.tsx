@@ -100,7 +100,7 @@ export default function Dashboard(p: { leads: Lead[]; used: number; cap: number;
 
   return (
     <div className="app">
-      <aside className="side">
+    <aside className="side">
       <div className="brand">
   <img className="logo" src="/techrox-logo.png" alt="TechRox logo" />
   <span>TechRox<small>Email Marketing</small></span>
@@ -116,6 +116,9 @@ export default function Dashboard(p: { leads: Lead[]; used: number; cap: number;
         <div className="foot">
           <div className="live"><i />Sending engine running</div>
           <button className="btn" onClick={flip}>{theme === "dark" ? "Light mode" : "Dark mode"}</button>
+<form method="post" action="/api/logout">
+  <button className="btn out" type="submit">Log out</button>
+</form>
         </div>
       </aside>
 

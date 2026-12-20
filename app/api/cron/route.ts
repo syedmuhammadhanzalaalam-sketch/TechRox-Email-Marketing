@@ -8,7 +8,7 @@ export async function GET(req:Request){
   if(req.headers.get("authorization")!==`Bearer ${process.env.CRON_SECRET}`)return new Response("no",{status:401});
   const st:Record<string,string>=Object.fromEntries((await rows("Settings")).map(r=>[r.key,r.value]));
   const S={start:+(st.start??5),step:+(st.step??5),cap:+(st.cap??75),waitWarm:+(st.waitWarm??3),waitHot:+(st.waitHot??3),
-    gmailMax:+(st.gmailMax??40),sendRisky:st.sendRisky==="true",paused:st.paused==="true",rampStart:st.rampStart??new Date().toISOString()};
+  gmailMax:+(st.gmailMax??40),sendRisky:String(st.sendRisky).toLowerCase()==="true",paused:String(st.paused).toLowerCase()==="true",rampStart:st.rampStart??new Date().toISOString()};
   if(S.paused)return Response.json({paused:true});
   const [leads,tpls]=[await rows("Leads"),await rows("Templates")];
   const T=(k:string)=>tpls.find(t=>t.type===k)!;

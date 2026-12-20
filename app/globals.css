@@ -258,3 +258,9 @@ tbody tr:hover{background:rgba(59,59,242,.08)}
   .rb-hand{width:48px;height:26px;top:-22px}
   .rb-foot{width:60px;height:24px;bottom:-25px}
 }
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.refresh{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+.refresh svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.refresh.spinning svg{animation:rf-spin .8s linear infinite}
+.refresh:disabled{opacity:.7;cursor:wait}
+@keyframes rf-spin{to{transform:rotate(360deg)}}

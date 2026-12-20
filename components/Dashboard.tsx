@@ -1,13 +1,14 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
-type Lead = { business: string; email: string; stage: string; verification: string };
+type Lead = { business: string; email: string; stage: string; verification: string; coldSentAt: string; hotSentAt: string };
 type Act = { time: string; type: string; detail: string };
 type Day = { d: string; n: number };
 
-const C: Record<string, string> = { "New": "#64748B", "Cold Sent": "#2563EB", "Warm Sent": "#F08A0C", "Hot Sent": "#E5322D", "Interested": "#8B5CF6", "Meeting Booked": "#16A34A", "Closed": "#475569", "No Response": "#94A3B8", "Invalid": "#B91C1C" };
+const C: Record<string, string> = { "New": "#64748B", "Cold Sent": "#2563EB", "Hot Sent": "#E5322D", "Interested": "#8B5CF6", "Meeting Booked": "#16A34A", "Closed": "#475569", "No Response": "#94A3B8", "Invalid": "#B91C1C" };
 const V: Record<string, string> = { Valid: "#16A34A", Invalid: "#E5322D", Risky: "#D4A006" };
-const EV: Record<string, string> = { cold: "#2563EB", warm: "#F08A0C", hot: "#E5322D", reply: "#8B5CF6", question: "#D4A006" };
+const EV: Record<string, string> = { cold: "#2563EB", hot: "#E5322D", reply: "#8B5CF6", question: "#D4A006" };
 const TABS: [string, string][] = [
   ["Overview", "M3 12l9-9 9 9M5 10v10h14V10"],
   ["Leads", "M16 8a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0"],
@@ -78,6 +79,8 @@ function Donut({ data }: { data: [string, number][] }) {
 
 export default function Dashboard(p: { leads: Lead[]; used: number; cap: number; sentToday: number; limit: number; days: Day[]; activity: Act[] }) {
   const [tab, setTab] = useState(0);
+  const router = useRouter();
+  const [pending, startRefresh] = useTransition();
   const [q, setQ] = useState(""); const [st, setSt] = useState(""); const [vf, setVf] = useState("");
   const [theme, setTheme] = useState("light"); const [on, setOn] = useState(false);
   useEffect(() => { setTheme(document.documentElement.dataset.theme || "light"); setTimeout(() => setOn(true), 200); }, []);
@@ -89,8 +92,10 @@ export default function Dashboard(p: { leads: Lead[]; used: number; cap: number;
 
   const stages = Object.keys(C);
   const count = (s: string) => p.leads.filter(l => l.stage === s).length;
-  const order = ["Cold Sent", "Warm Sent", "Hot Sent", "Interested", "Meeting Booked"];
-  const reached = (s: string) => p.leads.filter(l => order.indexOf(l.stage) >= order.indexOf(s)).length;
+  const reached = (s: string) =>
+    s === "Cold Sent" ? p.leads.filter(l => l.coldSentAt).length
+    : s === "Hot Sent" ? p.leads.filter(l => l.hotSentAt).length
+    : p.leads.filter(l => l.stage === s).length;
   const top = Math.max(1, reached("Cold Sent"));
   const maxDay = Math.max(1, ...p.days.map(d => d.n));
   const rows = useMemo(() => p.leads.filter(l =>
@@ -123,7 +128,13 @@ export default function Dashboard(p: { leads: Lead[]; used: number; cap: number;
       </aside>
 
       <main className="main">
-        <header><h1>{titles[tab][0]}</h1><p className="sub">{titles[tab][1]}</p></header>
+      <header className="pagehead">
+          <div><h1>{titles[tab][0]}</h1><p className="sub">{titles[tab][1]}</p></div>
+          <button className={`btn refresh ${pending ? "spinning" : ""}`} disabled={pending} onClick={() => startRefresh(() => router.refresh())}>
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5" /></svg>
+            {pending ? "Refreshing" : "Refresh"}
+          </button>
+        </header>
 
         <div className="pane" key={tab}>
           {tab === 0 && (<>
@@ -142,7 +153,7 @@ export default function Dashboard(p: { leads: Lead[]; used: number; cap: number;
               </Card>
             </section>
             <Card i={6}><h3 style={{ marginBottom: 16 }}>Funnel</h3>
-              <div className="funnel">{["Cold Sent", "Warm Sent", "Hot Sent", "Meeting Booked"].map(s => (
+              <div className="funnel">{["Cold Sent", "Hot Sent", "Meeting Booked"].map(s => (
                 <div className="fr" key={s}><span>{s.replace(" Sent", "")}</span><Bar pct={100 * reached(s) / top} color={C[s]} /><b>{reached(s)}</b></div>
               ))}</div>
             </Card>

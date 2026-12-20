@@ -18,6 +18,6 @@ export default async function Page() {
     return { d: dt.toLocaleDateString("en", { weekday: "short" }), n: leads.filter(l => l.coldSentAt?.startsWith(key)).length };
   });
   const activity = act.slice(-40).reverse().map(a => ({ time: a.time ?? "", type: a.type ?? "", detail: a.detail ?? "" }));
-  const slim = leads.map(l => ({ business: l.business, email: l.email, stage: l.stage, verification: l.verification }));
+  const slim = leads.map(l => ({ business: l.business, email: l.email, stage: l.stage, verification: l.verification, coldSentAt: l.coldSentAt ?? "", hotSentAt: l.hotSentAt ?? "" }));
   return <Dashboard leads={slim} used={used} cap={cap} sentToday={sentToday} limit={limit} days={days} activity={activity} />;
 }

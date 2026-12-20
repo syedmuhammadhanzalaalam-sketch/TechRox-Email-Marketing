@@ -18,10 +18,10 @@ export const append=(tab:string,v:string[])=>retry(()=>sheets().spreadsheets.val
 export const setCell=(tab:string,a1:string,v:string)=>retry(()=>sheets().spreadsheets.values.update({
   spreadsheetId:process.env.SHEET_ID!,range:`${tab}!${a1}`,valueInputOption:"RAW",requestBody:{values:[[v]]}}));
 export async function log(type:string,detail:string){await append("Activity",[new Date().toISOString(),type,detail]).catch(()=>{});}
-export async function sendMail(to:string,subject:string,body:string,threadId?:string,msgId?:string){
+export async function sendMail(to:string,subject:string,body:string,threadId?:string,msgId?:string,footer=true){
   const raw=[`To: ${to}`,`Subject: ${subject}`,"Content-Type: text/plain; charset=utf-8",
     ...(msgId?[`In-Reply-To: ${msgId}`,`References: ${msgId}`]:[]),"",
-    body+"\n\nNot relevant? Reply \"unsubscribe\" and I won't email again."].join("\r\n");
+    body+(footer?"\n\nNot relevant? Reply \"unsubscribe\" and I won't email again.":"")].join("\r\n");
   const r=await retry(()=>gmail().users.messages.send({userId:"me",requestBody:{raw:Buffer.from(raw).toString("base64url"),threadId}}));
   return r.data;
 }
